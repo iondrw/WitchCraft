@@ -213,6 +213,10 @@ flutter:
         - asset: fonts/IMFellEnglish-Italic.ttf
           style: italic
         - asset: fonts/IMFellEnglish-Regular.ttf
+
+    - family: MyFlutterApp
+      fonts:
+        - asset: fonts/MyFlutterApp.ttf
   #       - asset: fonts/Schyler-Italic.ttf
   #         style: italic
   #   - family: Trajan Pro

@@ -3,7 +3,7 @@ import 'package:witchcraft/models/card.dart';
 import 'package:witchcraft/models/deck.dart';
 import 'package:witchcraft/widgets/generic_grid.dart';
 
-import 'package:witchcraft/pages/_card.dart';
+import 'package:witchcraft/pages/card_screen_screen.dart';
 
 class DeckPage extends StatefulWidget {
   const DeckPage({super.key});

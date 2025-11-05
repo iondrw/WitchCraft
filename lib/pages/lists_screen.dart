@@ -1,43 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:witchcraft/models/item.dart';
 import 'package:witchcraft/models/tool.dart';
-import 'package:witchcraft/pages/_lists.dart';
+import 'package:witchcraft/pages/favorits_screen.dart';
+import 'package:witchcraft/pages/info_page.dart';
 import 'package:witchcraft/widgets/generic_grid.dart';
 
-class ProtectionsPage extends StatefulWidget {
-  const ProtectionsPage({super.key});
-
+class ListPage extends StatefulWidget {
+  final ItemData item;
+  const ListPage({super.key, required this.item});
   @override
-  State<ProtectionsPage> createState() => _ProtectionsPageState();
+  State<ListPage> createState() => _ListPageState();
 }
 
-final List<ItemData> typeProtections = [
-  ItemData(
-    initialInfo: [
-      Tool(
-        imagePath: 'assets/ojo.jpg',
-        title: 'Ojo turco',
-        description:
-            'Es un amuleto o talismán con forma de gota que representa un ojo, utilizado para proteger contra el mal de ojo y las malas energías. Proviene de Turquía y sus creencias se remontan a la antigüedad, creyéndose que actúa como un espejo que desvía la envidia y las intenciones negativas.',
-      ),
-    ],
-    imagePath: 'assets/talisman.jpg',
-    title: 'Talismanes',
-    description:
-        'Objeto cargado de energía, a menudo con inscripciones o símbolos, que se cree tiene poderes mágicos para resguardar al portador de daños, desgracias o malas influencias, actuando como un guardián contra lo negativo. ',
-  ),
-];
+class _ListPageState extends State<ListPage> {
+  Icon favoriteSelected(bool favorite) {
+    if (favorite == false) {
+      return Icon(Icons.favorite_border);
+    }
+    return Icon(Icons.favorite);
+  }
 
-class _ProtectionsPageState extends State<ProtectionsPage> {
-  int currentPageIndex = 0;
+  void isFavorite(Tool tool, String itemName) {
+    final matches = favorits.where((item) => item.title == itemName);
+    ItemData? parentItem = matches.isEmpty ? null : matches.first;
+
+    if (tool.favorit) {
+      if (parentItem == null) {
+        var newItem = widget.item.clone();
+
+        newItem.info.clear();
+        newItem.info.add(tool);
+
+        favorits.add(newItem);
+      } else {
+        if (!parentItem.info.contains(tool)) {
+          parentItem.info.add(tool);
+        }
+      }
+    } else {
+      if (parentItem != null) {
+        parentItem.info.remove(tool);
+        if (parentItem.info.isEmpty) {
+          favorits.remove(parentItem);
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Protecciones')),
+      appBar: AppBar(title: Text(widget.item.title)),
       body: Column(
         children: [
-          // Section for the description and image
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Card(
@@ -45,7 +60,7 @@ class _ProtectionsPageState extends State<ProtectionsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Image.asset(
-                    'assets/protections.jpg',
+                    widget.item.imagePath,
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,
@@ -53,7 +68,7 @@ class _ProtectionsPageState extends State<ProtectionsPage> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      'Prácticas, creencias o amuletos que buscan resguardar el bienestar emocional y espiritual de las personas de las energías o influencias negativas.',
+                      widget.item.description,
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),
@@ -62,17 +77,16 @@ class _ProtectionsPageState extends State<ProtectionsPage> {
             ),
           ),
           const SizedBox(height: 10),
-          // The GenericGrid will take the remaining space
           Expanded(
-            child: GenericGrid<ItemData>(
-              items: typeProtections,
-              builder: (item) {
+            child: GenericGrid<Tool>(
+              items: widget.item.info,
+              builder: (tool) {
                 return InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ListPage(item: item),
+                        builder: (context) => InfoPage(tool: tool),
                       ),
                     );
                   },
@@ -82,15 +96,24 @@ class _ProtectionsPageState extends State<ProtectionsPage> {
                     child: Column(
                       children: [
                         Expanded(
-                          child: Image.asset(item.imagePath, fit: BoxFit.cover),
+                          child: Image.asset(tool.imagePath, fit: BoxFit.cover),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            item.title,
+                            tool.title,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                             textAlign: TextAlign.center,
                           ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              tool.favorit = !tool.favorit;
+                              isFavorite(tool, widget.item.title);
+                            });
+                          },
+                          icon: favoriteSelected(tool.favorit),
                         ),
                       ],
                     ),

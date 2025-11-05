@@ -1,31 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:witchcraft/models/item.dart';
 import 'package:witchcraft/models/tool.dart';
-import 'package:witchcraft/pages/_info_page.dart';
+import 'package:witchcraft/pages/lists_screen.dart';
 import 'package:witchcraft/widgets/generic_grid.dart';
 
-class MoreToolsPage extends StatefulWidget {
-  const MoreToolsPage({super.key});
+class ProtectionsPage extends StatefulWidget {
+  const ProtectionsPage({super.key});
 
   @override
-  State<MoreToolsPage> createState() => _MoreToolsPageState();
+  State<ProtectionsPage> createState() => _ProtectionsPageState();
 }
 
-final List<Tool> typeTools = [
-  Tool(
-    imagePath: 'assets/pendulo.jpg',
-    title: 'Pendulo',
+final List<ItemData> typeProtections = [
+  ItemData(
+    initialInfo: [
+      Tool(
+        imagePath: 'assets/ojo.jpg',
+        title: 'Ojo turco',
+        description:
+            'Es un amuleto o talismán con forma de gota que representa un ojo, utilizado para proteger contra el mal de ojo y las malas energías. Proviene de Turquía y sus creencias se remontan a la antigüedad, creyéndose que actúa como un espejo que desvía la envidia y las intenciones negativas.',
+      ),
+    ],
+    imagePath: 'assets/talisman.jpg',
+    title: 'Talismanes',
     description:
-        ' es una herramienta de adivinación que se usa para obtener respuestas intuitivas, conectar con el subconsciente, la energía sutil o el "Yo Superior". ',
+        'Objeto cargado de energía, a menudo con inscripciones o símbolos, que se cree tiene poderes mágicos para resguardar al portador de daños, desgracias o malas influencias, actuando como un guardián contra lo negativo. ',
   ),
 ];
 
-class _MoreToolsPageState extends State<MoreToolsPage> {
+class _ProtectionsPageState extends State<ProtectionsPage> {
   int currentPageIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Herramientas')),
+      appBar: AppBar(title: Text('Protecciones')),
       body: Column(
         children: [
           // Section for the description and image
@@ -36,7 +45,7 @@ class _MoreToolsPageState extends State<MoreToolsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Image.asset(
-                    'assets/moreTools.jpg',
+                    'assets/protections.jpg',
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,
@@ -44,7 +53,7 @@ class _MoreToolsPageState extends State<MoreToolsPage> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      ' Además del tarot existen otras herramientas en el mundo espiritual, estas actúan como intermediarios para acceder a una mayor sabiduría, recibir guía espiritual y conectar con niveles más profundos de la intuición y la conciencia.',
+                      'Prácticas, creencias o amuletos que buscan resguardar el bienestar emocional y espiritual de las personas de las energías o influencias negativas.',
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),
@@ -55,15 +64,15 @@ class _MoreToolsPageState extends State<MoreToolsPage> {
           const SizedBox(height: 10),
           // The GenericGrid will take the remaining space
           Expanded(
-            child: GenericGrid<Tool>(
-              items: typeTools,
+            child: GenericGrid<ItemData>(
+              items: typeProtections,
               builder: (item) {
                 return InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => InfoPage(tool: item),
+                        builder: (context) => ListPage(item: item),
                       ),
                     );
                   },

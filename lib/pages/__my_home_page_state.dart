@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:witchcraft/pages/_moon_fase.dart';
-import 'package:witchcraft/pages/_card_spread.dart';
-import 'package:witchcraft/pages/_favorits.dart';
-import 'package:witchcraft/pages/_saves.dart';
+import 'package:witchcraft/pages/moon_fase_screen.dart';
+import 'package:witchcraft/pages/card_spread_screen.dart';
+import 'package:witchcraft/pages/favorits_screen.dart';
+import 'package:witchcraft/pages/saves_screen.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
@@ -57,77 +57,15 @@ class _MyHomePageState extends State<MyHomePage> {
                   ),
                 ),
                 SizedBox(height: 50),
-                SizedBox(
-                  height: 300,
-                  width: 300,
-                  child: Stack(
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadiusGeometry.circular(150),
-                          child: Opacity(
-                            opacity: 0.8,
-                            child: Image.asset(
-                              'assets/leerTarot.png',
-                              fit: BoxFit.contain,
-                              width: 350,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: ElevatedButton(
-                          style: ButtonStyle(
-                            backgroundColor: WidgetStatePropertyAll(
-                              const Color.fromARGB(64, 255, 255, 255),
-                            ),
-                            fixedSize: WidgetStatePropertyAll(Size(325, 325)),
-                          ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (context) => CardSpreadPage(),
-                              ),
-                            );
-                          },
-                          child: Column(
-                            verticalDirection: VerticalDirection.down,
-                            children: [
-                              Text(
-                                '\nLeer tarot',
-                                style: TextStyle(
-                                  fontStyle: FontStyle.italic,
-                                  fontSize: 59,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 50),
-                Row(
+
+                Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      height: 150,
-                      width: 150,
+                      height: 200,
+                      width: 200,
                       child: Stack(
                         children: <Widget>[
-                          Positioned.fill(
-                            child: ClipRRect(
-                              child: Image.asset(
-                                'assets/Button2.jpg',
-                                fit: BoxFit.contain,
-                                width: 150,
-                                height: 150,
-                              ),
-                            ),
-                          ),
                           Positioned.fill(
                             child: ElevatedButton(
                               onPressed: () {
@@ -149,27 +87,44 @@ class _MyHomePageState extends State<MyHomePage> {
                                       ),
                                     ),
                               ),
-                              child: Text(
-                                'Favoritos',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  color: const Color.fromARGB(
-                                    255,
-                                    255,
-                                    255,
-                                    255,
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    bottom: 10,
+                                    child: Card(
+                                      color: const Color.fromARGB(
+                                        255,
+                                        255,
+                                        255,
+                                        255,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  Positioned.fill(
+                                    child: Text(
+                                      'Favoritos',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        color: const Color.fromARGB(
+                                          255,
+                                          255,
+                                          255,
+                                          255,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(width: 20),
+                    SizedBox(height: 20),
                     SizedBox(
-                      height: 150,
-                      width: 150,
+                      height: 200,
+                      width: 200,
                       child: Stack(
                         children: <Widget>[
                           Positioned.fill(

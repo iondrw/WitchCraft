@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:witchcraft/models/card.dart';
-import 'package:witchcraft/pages/_deck.dart';
-import 'package:witchcraft/pages/_saves.dart';
+import 'package:witchcraft/pages/deck_screen.dart';
+import 'package:witchcraft/pages/saves_screen.dart';
 
 class CardSpreadPage extends StatefulWidget {
   const CardSpreadPage({super.key});

@@ -1,58 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:witchcraft/models/item.dart';
 import 'package:witchcraft/models/tool.dart';
-import 'package:witchcraft/pages/_favorits.dart';
-import 'package:witchcraft/pages/_info_page.dart';
+import 'package:witchcraft/pages/info_page.dart';
 import 'package:witchcraft/widgets/generic_grid.dart';
 
-class ListPage extends StatefulWidget {
-  final ItemData item;
-  const ListPage({super.key, required this.item});
+class NumerologyPage extends StatefulWidget {
+  const NumerologyPage({super.key});
+
   @override
-  State<ListPage> createState() => _ListPageState();
+  State<NumerologyPage> createState() => _NumerologyPageState();
 }
 
-class _ListPageState extends State<ListPage> {
-  Icon favoriteSelected(bool favorite) {
-    if (favorite == false) {
-      return Icon(Icons.favorite_border);
-    }
-    return Icon(Icons.favorite);
-  }
+final List<Tool> numerology = [
+  Tool(
+    imagePath: 'assets/uno.jpg',
+    title: '1',
+    description: 'simboliza la unidad, la individualidad y el liderazgo',
+  ),
+];
 
-  void isFavorite(Tool tool, String itemName) {
-    final matches = favorits.where((item) => item.title == itemName);
-    ItemData? parentItem = matches.isEmpty ? null : matches.first;
-
-    if (tool.favorit) {
-      if (parentItem == null) {
-        var newItem = widget.item.clone();
-
-        newItem.info.clear();
-        newItem.info.add(tool);
-
-        favorits.add(newItem);
-      } else {
-        if (!parentItem.info.contains(tool)) {
-          parentItem.info.add(tool);
-        }
-      }
-    } else {
-      if (parentItem != null) {
-        parentItem.info.remove(tool);
-        if (parentItem.info.isEmpty) {
-          favorits.remove(parentItem);
-        }
-      }
-    }
-  }
+class _NumerologyPageState extends State<NumerologyPage> {
+  int currentPageIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.item.title)),
+      appBar: AppBar(title: Text('Numerología')),
       body: Column(
         children: [
+          // Section for the description and image
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Card(
@@ -60,7 +35,7 @@ class _ListPageState extends State<ListPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Image.asset(
-                    widget.item.imagePath,
+                    'assets/Numerology.jpg',
                     width: 100,
                     height: 100,
                     fit: BoxFit.cover,
@@ -68,7 +43,7 @@ class _ListPageState extends State<ListPage> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
-                      widget.item.description,
+                      'La numerología en la brujería se basa en la creencia de que los números tienen significados espirituales y mágicos, utilizándose para diversas prácticas como elegir un nombre de oficio de bruja, potenciar hechizos a través de secuencias numéricas (códigos sagrados) o para entender el propósito del alma y la evolución personal.',
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),
@@ -77,9 +52,10 @@ class _ListPageState extends State<ListPage> {
             ),
           ),
           const SizedBox(height: 10),
+          // The GenericGrid will take the remaining space
           Expanded(
             child: GenericGrid<Tool>(
-              items: widget.item.info,
+              items: numerology,
               builder: (tool) {
                 return InkWell(
                   onTap: () {
@@ -105,15 +81,6 @@ class _ListPageState extends State<ListPage> {
                             style: const TextStyle(fontWeight: FontWeight.bold),
                             textAlign: TextAlign.center,
                           ),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            setState(() {
-                              tool.favorit = !tool.favorit;
-                              isFavorite(tool, widget.item.title);
-                            });
-                          },
-                          icon: favoriteSelected(tool.favorit),
                         ),
                       ],
                     ),
