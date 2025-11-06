@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_launcher_icons/config/config.dart';
+import 'package:provider/provider.dart';
 import 'package:witchcraft/models/card.dart';
-import 'package:witchcraft/pages/_deck.dart';
-import 'package:witchcraft/pages/_saves.dart';
+import 'package:witchcraft/pages/deck_screen.dart';
+import 'package:witchcraft/pages/saves_screen.dart';
+import 'package:witchcraft/providers/configuration_data.dart';
 
 class CardSpreadPage extends StatefulWidget {
   const CardSpreadPage({super.key});
@@ -25,12 +28,42 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
   @override
   void initState() {
     super.initState();
+    final config = context.read<ConfigurationData>();
     currentDeck.shuffle();
+    tirada = List.generate(
+      config.cardAmount,
+      (index) => CardData(
+        imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
+        title: '',
+        description: '',
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final config = context.watch<ConfigurationData>();
+    if (tirada.length != config.cardAmount) {
+      setState(() {
+        tirada = List.generate(
+          config.cardAmount,
+          (index) => CardData(
+            imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
+            title: '',
+            description: '',
+          ),
+        );
+        index = 0;
+      });
+    }
   }
 
   void seleccionarCarta() {
     setState(() {
-      if (currentDeck.isNotEmpty && index < 3) {
+      final config = context.read<ConfigurationData>();
+      if (currentDeck.isNotEmpty && index < config.cardAmount) {
         tirada[index] = currentDeck.removeLast();
         index++;
       }
@@ -40,16 +73,15 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
   void guardarTirada() {
     setState(() {
       saves.add(List.from(tirada));
-
-      tirada.forEach((card) {
-        if (card.imagePath != 'assets/Rider_Waite_Tarot/Back.jpg') {
-          currentDeck.add(card);
+      for (int i = 0; i < tirada.length; i++) {
+        if (tirada[i].imagePath != 'assets/Rider_Waite_Tarot/Back.jpg') {
+          currentDeck.add(tirada[i]);
         }
-      });
+      }
       currentDeck.shuffle();
 
       tirada = List.generate(
-        3,
+        context.read<ConfigurationData>().cardAmount,
         (index) => CardData(
           imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
           title: '',
@@ -63,7 +95,6 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tirada')),
       body: Center(
         child: ListView(
           children: [
@@ -118,51 +149,44 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
                   ),
                 ),
                 const SizedBox(height: 60),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Card(
-                      child: Column(
-                        children: [
-                          Image.asset(
-                            tirada[0].imagePath,
-                            width: 100,
-                            height: 150,
-                            fit: BoxFit.contain,
-                          ),
-                          Card(child: Text(tirada[0].title)),
-                        ],
-                      ),
+                Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: Center(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Calcula el ancho disponible
+                        final double maxWidth = constraints.maxWidth;
+                        const double cardWidth = 100;
+                        const double spacing = 10;
+
+                        // Calcula cuántas cartas caben por fila dinámicamente
+                        int cardsPerRow = (maxWidth / (cardWidth + spacing))
+                            .floor();
+                        if (cardsPerRow < 1) cardsPerRow = 1;
+
+                        return Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: spacing,
+                          runSpacing: spacing,
+                          children: tirada.map((card) {
+                            return SizedBox(
+                              width: cardWidth,
+                              child: AspectRatio(
+                                aspectRatio: 2 / 3.6,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.asset(
+                                    card.imagePath,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
                     ),
-                    const SizedBox(width: 10),
-                    Card(
-                      child: Column(
-                        children: [
-                          Image.asset(
-                            tirada[1].imagePath,
-                            width: 100,
-                            height: 150,
-                            fit: BoxFit.contain,
-                          ),
-                          Card(child: Text(tirada[1].title)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Card(
-                      child: Column(
-                        children: [
-                          Image.asset(
-                            tirada[2].imagePath,
-                            width: 100,
-                            height: 150,
-                            fit: BoxFit.contain,
-                          ),
-                          Card(child: Text(tirada[2].title)),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 SizedBox(height: 50),
                 ElevatedButton(

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:witchcraft/pages/__my_home_page_state.dart';
-import 'package:witchcraft/pages/_learn.dart';
-import 'package:witchcraft/pages/_more_info.dart';
-import 'package:witchcraft/pages/_settings.dart';
+import 'package:witchcraft/pages/card_spread_screen.dart';
+import 'package:witchcraft/pages/learn_screen.dart';
+import 'package:witchcraft/pages/more_info_screen.dart';
+import 'package:witchcraft/pages/preferences_screen.dart';
 
 class InitPage extends StatefulWidget {
   const InitPage({super.key, required this.title});
@@ -11,7 +12,7 @@ class InitPage extends StatefulWidget {
   State<InitPage> createState() => _InitPageState();
 }
 
-final List<String> titles = ['WitchCraft', 'Aprender', 'Más info'];
+final List<String> titles = ['WitchCraft', 'Tirada', 'Aprender', 'Más info'];
 
 class _InitPageState extends State<InitPage> {
   int currentPageIndex = 0;
@@ -45,6 +46,10 @@ class _InitPageState extends State<InitPage> {
         },
         destinations: const <Widget>[
           NavigationDestination(icon: Icon(Icons.home), label: "Home"),
+          NavigationDestination(
+            icon: Icon(IconData(0xe933, fontFamily: 'MyFlutterApp')),
+            label: "Tirada",
+          ),
           NavigationDestination(icon: Icon(Icons.school), label: "Learn"),
           NavigationDestination(
             icon: Icon(Icons.menu_book),
@@ -54,6 +59,7 @@ class _InitPageState extends State<InitPage> {
       ),
       body: <Widget>[
         MyHomePage(),
+        CardSpreadPage(),
         LearnPage(),
         MoreInfoPage(),
       ][currentPageIndex],

@@ -63,16 +63,47 @@ class _SavePageState extends State<SavePage> {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: tirada.map((card) {
-                              return Image.asset(
-                                card.imagePath,
-                                width: 80,
-                                height: 120,
-                                fit: BoxFit.contain,
-                              );
-                            }).toList(),
+                          Padding(
+                            padding: const EdgeInsets.all(10.0),
+                            child: Center(
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  // Calcula el ancho disponible
+                                  final double maxWidth = constraints.maxWidth;
+                                  const double cardWidth = 100;
+                                  const double spacing = 10;
+
+                                  // Calcula cuántas cartas caben por fila dinámicamente
+                                  int cardsPerRow =
+                                      (maxWidth / (cardWidth + spacing))
+                                          .floor();
+                                  if (cardsPerRow < 1) cardsPerRow = 1;
+
+                                  return Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: spacing,
+                                    runSpacing: spacing,
+                                    children: tirada.map((card) {
+                                      return SizedBox(
+                                        width: cardWidth,
+                                        child: AspectRatio(
+                                          aspectRatio: 2 / 3.6,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            child: Image.asset(
+                                              card.imagePath,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 10),
                           // Aquí podrías agregar más detalles, como un botón para ver la tirada completa.

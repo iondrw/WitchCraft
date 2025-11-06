@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:witchcraft/models/item.dart';
 import 'package:witchcraft/models/tool.dart';
-import 'package:witchcraft/pages/_lists.dart';
+import 'package:witchcraft/pages/lists_screen.dart';
 import 'package:witchcraft/widgets/generic_grid.dart';
 
 class SymbologyPage extends StatefulWidget {
