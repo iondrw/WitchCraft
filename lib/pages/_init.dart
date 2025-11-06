@@ -3,7 +3,7 @@ import 'package:witchcraft/pages/__my_home_page_state.dart';
 import 'package:witchcraft/pages/card_spread_screen.dart';
 import 'package:witchcraft/pages/learn_screen.dart';
 import 'package:witchcraft/pages/more_info_screen.dart';
-import 'package:witchcraft/pages/settings_screen.dart';
+import 'package:witchcraft/pages/preferences_screen.dart';
 
 class InitPage extends StatefulWidget {
   const InitPage({super.key, required this.title});
