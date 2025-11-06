@@ -5,6 +5,7 @@ import 'package:witchcraft/models/card.dart';
 import 'package:witchcraft/pages/deck_screen.dart';
 import 'package:witchcraft/pages/saves_screen.dart';
 import 'package:witchcraft/providers/configuration_data.dart';
+import 'package:logger/logger.dart';
 
 class CardSpreadPage extends StatefulWidget {
   const CardSpreadPage({super.key});
@@ -14,6 +15,10 @@ class CardSpreadPage extends StatefulWidget {
 }
 
 class _CardSpreadPageState extends State<CardSpreadPage> {
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+
+  Logger logger = Logger();
   List<CardData> currentDeck = deck;
   List<CardData> tirada = List.generate(
     3,
@@ -24,7 +29,7 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
     ),
   );
   int index = 0;
-
+  bool isSpreadReady = false;
   @override
   void initState() {
     super.initState();
@@ -70,16 +75,13 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
     });
   }
 
-  void guardarTirada() {
+  void borrarTirada() {
     setState(() {
-      saves.add(List.from(tirada));
       for (int i = 0; i < tirada.length; i++) {
         if (tirada[i].imagePath != 'assets/Rider_Waite_Tarot/Back.jpg') {
           currentDeck.add(tirada[i]);
         }
       }
-      currentDeck.shuffle();
-
       tirada = List.generate(
         context.read<ConfigurationData>().cardAmount,
         (index) => CardData(
@@ -88,7 +90,15 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
           description: '',
         ),
       );
+      currentDeck.shuffle();
       index = 0;
+    });
+  }
+
+  void guardarTirada() {
+    setState(() {
+      saves.add(List.from(tirada));
+      borrarTirada();
     });
   }
 
@@ -101,6 +111,7 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
             Column(
               children: [
                 SizedBox(height: 50),
+
                 SizedBox(
                   height: 300,
                   width: 300,
@@ -149,6 +160,24 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
                   ),
                 ),
                 const SizedBox(height: 60),
+                Container(
+                  padding: EdgeInsets.all(10.0),
+                  decoration: BoxDecoration(color: Colors.white),
+                  child: Wrap(
+                    children: [
+                      TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Enter title',
+                          border: OutlineInputBorder(),
+                        ),
+                        controller: _titleController,
+                        onSubmitted: (value) {
+                          logger.d('Title entered: $value');
+                        },
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(10.0),
                   child: Center(
@@ -188,23 +217,75 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 50),
-                ElevatedButton(
-                  style: ButtonStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(250, 50)),
-                    backgroundColor: WidgetStatePropertyAll(
-                      const Color.fromARGB(255, 255, 255, 255),
+                SizedBox(height: 20),
+                Wrap(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 10.0,
+                        horizontal: 10.0,
+                      ),
+                      decoration: BoxDecoration(color: Colors.white),
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Description',
+                          border: OutlineInputBorder(),
+                          alignLabelWithHint: true,
+                        ),
+                        maxLines: 5,
+                        controller: _descriptionController,
+                        onSubmitted: (value) {
+                          logger.d('Title entered: $value');
+                        },
+                      ),
                     ),
-                  ),
-                  onPressed: guardarTirada,
-                  child: const Row(
+                  ],
+                ),
+                SizedBox(height: 12),
+                if (index == context.watch<ConfigurationData>().cardAmount)
+                  Wrap(
                     children: [
-                      Icon(Icons.save_alt, size: 30),
-                      SizedBox(width: 30),
-                      Text('Guardar tirada', style: TextStyle(fontSize: 22)),
+                      ElevatedButton(
+                        style: ButtonStyle(
+                          fixedSize: WidgetStatePropertyAll(Size(250, 50)),
+                          backgroundColor: WidgetStatePropertyAll(
+                            const Color.fromARGB(255, 255, 255, 255),
+                          ),
+                        ),
+                        onPressed: guardarTirada,
+                        child: const Row(
+                          children: [
+                            Icon(Icons.save_alt, size: 30),
+                            SizedBox(width: 30),
+                            Text(
+                              'Guardar tirada',
+                              style: TextStyle(fontSize: 22),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 20),
+                      ElevatedButton(
+                        style: ButtonStyle(
+                          fixedSize: WidgetStatePropertyAll(Size(250, 50)),
+                          backgroundColor: WidgetStatePropertyAll(
+                            const Color.fromARGB(255, 255, 255, 255),
+                          ),
+                        ),
+                        onPressed: borrarTirada,
+                        child: const Row(
+                          children: [
+                            Icon(Icons.delete, size: 30),
+                            SizedBox(width: 30),
+                            Text(
+                              'Eliminar tirada',
+                              style: TextStyle(fontSize: 22),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ),
               ],
             ),
           ],
