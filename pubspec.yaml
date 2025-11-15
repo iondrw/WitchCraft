@@ -40,6 +40,24 @@ dependencies:
   path_provider: ^2.1.5
   shared_preferences: ^2.5.3
   provider: ^6.1.5+1
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  uuid: ^4.5.2
+  intl: ^0.20.2
+  firebase_core: ^2.27.2
+  firebase_auth: ^4.19.6
+  firebase_ui_auth: ^1.6.3
+  firebase_ui_oauth: ^1.1.3
+  firebase_ui_shared: ^1.2.0
+  cloud_firestore: ^4.17.5
+  google_sign_in: ^7.2.0
+  share_plus: ^10.0.0
+  http: ^1.6.0
+  geolocator: ^12.0.0
+  screenshot: ^3.0.0
+  url_launcher: ^6.3.2
+  flutter_email_sender: ^8.0.0
+  mailer: ^6.6.0
 
 dev_dependencies:
   flutter_test:
@@ -50,7 +68,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -76,7 +94,7 @@ flutter_launcher_icons:
   
 
 
-
+uses-material-design: true
 
   
 
@@ -89,11 +107,20 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+   - assets/moon_phases.json
+   - assets/encuesta_valoracion.json
    - assets/icon.png
    - assets/iconW.png
    - assets/titleless.png
    - assets/3.png
    - assets/5.png
+   - assets/6.png
+   - assets/7.png
+   - assets/8.png
+   - assets/9.png
+   - assets/10.png
+   - assets/11.png
+   - assets/12.png
    - assets/iconTitleless.png
    - assets/WhitchCraft.png
    - assets/leerTarot.png
@@ -134,7 +161,7 @@ flutter:
    - assets/Rider_Waite_Tarot/Sun.jpg
    - assets/Rider_Waite_Tarot/Judgement.jpg
    - assets/Rider_Waite_Tarot/World.jpg
-    #Cups
+   #Cups
    - assets/Rider_Waite_Tarot/Cups01.jpg
    - assets/Rider_Waite_Tarot/Cups02.jpg
    - assets/Rider_Waite_Tarot/Cups03.jpg
@@ -173,7 +200,7 @@ flutter:
    - assets/Rider_Waite_Tarot/Swords06.jpg
    - assets/Rider_Waite_Tarot/Swords07.jpg
    - assets/Rider_Waite_Tarot/Swords08.jpg
-   - assets/Rider_Waite_Tarot/Swords09.jpg
+   -  assets/Rider_Waite_Tarot/Swords09.jpg
    - assets/Rider_Waite_Tarot/Swords10.jpg
    - assets/Rider_Waite_Tarot/Swords11.jpg
    - assets/Rider_Waite_Tarot/Swords12.jpg
@@ -196,7 +223,7 @@ flutter:
    - assets/Rider_Waite_Tarot/Wands14.jpg
    #back
    - assets/Rider_Waite_Tarot/Back.jpg
-  
+
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

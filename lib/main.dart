@@ -1,73 +1,104 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_launcher_icons/config/config.dart';
-import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
-import 'package:witchcraft/pages/_init.dart';
-import 'package:witchcraft/providers/configuration_data.dart';
-import 'package:witchcraft/services/shared_preferences_service.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
+import 'package:firebase_ui_auth/firebase_ui_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'firebase_options.dart';
+import 'services/shared_preferences_service.dart';
+import 'providers/configuration_data.dart';
+import 'pages/_init.dart';
+import 'package:witchcraft/themes/esoteric_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Inicialización de Firebase y SharedPreferences
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ConfigurationData(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    var logger = Logger();
-    logger.d('Logger is working');
-    return ChangeNotifierProvider<ConfigurationData>(
-      create: (context) => ConfigurationData(SharedPreferencesService()),
-      child: MaterialApp(
-        title: 'WitchCraft',
+    final providers = [EmailAuthProvider()];
 
-        theme: ThemeData(
-          fontFamily: 'IMFell',
-          scaffoldBackgroundColor: const Color.fromARGB(255, 134, 123, 167),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(
-                const Color.fromARGB(255, 255, 255, 255),
-              ),
-            ),
-          ),
+    return MaterialApp(
+      title: 'WitchCraft',
+      theme: esotericTheme,
+      debugShowCheckedModeBanner: false,
+      home: StreamBuilder<auth.User?>(
+        stream: auth.FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-          appBarTheme: AppBarTheme(
-            titleSpacing: 20,
-            titleTextStyle: TextStyle(
-              fontFamily: 'IMFell',
-              fontSize: 30,
-              color: const Color.fromARGB(255, 247, 244, 244),
-            ),
-            backgroundColor: const Color.fromARGB(255, 61, 25, 107),
-            centerTitle: true,
-            toolbarHeight: 50,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(35),
-                bottomRight: Radius.circular(35),
-              ),
-            ),
-            iconTheme: IconThemeData(color: Colors.white),
-          ),
+          if (snapshot.hasData) {
+            return ProfileScreen(
+              providers: providers,
+              actions: [
+                SignedOutAction((context) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SignInScreen(
+                        providers: providers,
+                        actions: _authActions(context),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+              showMFATile: false,
+            );
+          }
 
-          navigationBarTheme: NavigationBarThemeData(
-            iconTheme: WidgetStateProperty.all(
-              const IconThemeData(color: Color.fromARGB(255, 255, 255, 255)),
-            ),
-            labelTextStyle: WidgetStatePropertyAll(
-              TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
-            ),
-          ),
-
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color.fromARGB(255, 100, 18, 241),
-          ),
-        ),
-        home: const InitPage(title: ''),
+          return SignInScreen(
+            providers: providers,
+            actions: _authActions(context),
+          );
+        },
       ),
+      routes: {'/home': (context) => const InitPage(title: '')},
     );
+  }
+
+  List<AuthStateChangeAction> _authActions(BuildContext context) {
+    return [
+      AuthStateChangeAction<UserCreated>((context, state) async {
+        final user = state.credential.user;
+        if (user != null) {
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .set({
+                'email': user.email,
+                'createdAt': FieldValue.serverTimestamp(),
+              });
+        }
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const ProfileScreen()),
+        );
+      }),
+      AuthStateChangeAction<SignedIn>((context, state) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const ProfileScreen()),
+        );
+      }),
+    ];
   }
 }

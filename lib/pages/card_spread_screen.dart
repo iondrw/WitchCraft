@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_launcher_icons/config/config.dart';
 import 'package:provider/provider.dart';
 import 'package:witchcraft/models/card.dart';
-import 'package:witchcraft/pages/deck_screen.dart';
-import 'package:witchcraft/pages/saves_screen.dart';
+import 'package:witchcraft/models/spread.dart';
+import 'deck_screen.dart';
 import 'package:witchcraft/providers/configuration_data.dart';
 import 'package:logger/logger.dart';
 
@@ -14,47 +13,54 @@ class CardSpreadPage extends StatefulWidget {
   State<CardSpreadPage> createState() => _CardSpreadPageState();
 }
 
-class _CardSpreadPageState extends State<CardSpreadPage> {
+class _CardSpreadPageState extends State<CardSpreadPage>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-
-  Logger logger = Logger();
-  List<CardData> currentDeck = deck;
-  List<CardData> tirada = List.generate(
-    3,
-    (index) => CardData(
-      imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
-      title: '',
-      description: '',
-    ),
-  );
+  final Logger logger = Logger();
+  late List<CardData> currentDeck = deck;
+  late List<CardData> tirada;
   int index = 0;
-  bool isSpreadReady = false;
+
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
+
   @override
   void initState() {
     super.initState();
+    _titleController.addListener(() {
+      setState(() {});
+    });
     final config = context.read<ConfigurationData>();
-    currentDeck.shuffle();
+    currentDeck = List.from(deck)..shuffle();
     tirada = List.generate(
       config.cardAmount,
-      (index) => CardData(
+      (_) => CardData(
         imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
         title: '',
         description: '',
       ),
+    );
+
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..repeat(reverse: true);
+
+    _pulseAnimation = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
     final config = context.watch<ConfigurationData>();
     if (tirada.length != config.cardAmount) {
       setState(() {
         tirada = List.generate(
           config.cardAmount,
-          (index) => CardData(
+          (_) => CardData(
             imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
             title: '',
             description: '',
@@ -65,232 +71,250 @@ class _CardSpreadPageState extends State<CardSpreadPage> {
     }
   }
 
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
   void seleccionarCarta() {
-    setState(() {
-      final config = context.read<ConfigurationData>();
-      if (currentDeck.isNotEmpty && index < config.cardAmount) {
+    if (currentDeck.isNotEmpty && index < tirada.length) {
+      setState(() {
         tirada[index] = currentDeck.removeLast();
         index++;
-      }
-    });
+      });
+    }
   }
 
   void borrarTirada() {
     setState(() {
-      for (int i = 0; i < tirada.length; i++) {
-        if (tirada[i].imagePath != 'assets/Rider_Waite_Tarot/Back.jpg') {
-          currentDeck.add(tirada[i]);
+      for (var card in tirada) {
+        if (card.imagePath != 'assets/Rider_Waite_Tarot/Back.jpg') {
+          currentDeck.add(card);
         }
       }
+
+      _titleController.text = '';
+      _descriptionController.text = '';
+
       tirada = List.generate(
         context.read<ConfigurationData>().cardAmount,
-        (index) => CardData(
+        (_) => CardData(
           imagePath: 'assets/Rider_Waite_Tarot/Back.jpg',
           title: '',
           description: '',
         ),
       );
+
       currentDeck.shuffle();
       index = 0;
     });
   }
 
   void guardarTirada() {
-    setState(() {
-      saves.add(List.from(tirada));
-      borrarTirada();
-    });
+    final config = context.read<ConfigurationData>();
+
+    final spread = SpreadData(
+      title: _titleController.text.trim(),
+      initialCards: tirada, // << AHORA SE GUARDAN LOS OBJETOS COMPLETOS
+      initialNotes: [],
+      description: _descriptionController.text.trim(),
+    );
+
+    config.addSpread(spread);
+
+    borrarTirada();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: ListView(
-          children: [
-            Column(
-              children: [
-                SizedBox(height: 50),
+    final config = context.watch<ConfigurationData>();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDark
+                ? [Colors.deepPurple.shade900, Colors.black]
+                : [Colors.purple.shade100, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
                 SizedBox(
-                  height: 300,
-                  width: 300,
+                  height: 280,
+                  width: 280,
                   child: Stack(
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(150),
-                          child: Opacity(
-                            opacity: 0.8,
-                            child: Image.asset(
-                              'assets/tarot.jpg',
-                              fit: BoxFit.contain,
-                              width: 350,
-                            ),
-                          ),
+                    alignment: Alignment.center,
+                    children: [
+                      ClipOval(
+                        child: Image.asset(
+                          'assets/tarot.jpg',
+                          fit: BoxFit.cover,
+                          width: 280,
+                          height: 280,
                         ),
                       ),
-                      Positioned.fill(
-                        child: ElevatedButton(
-                          style: const ButtonStyle(
-                            backgroundColor: WidgetStatePropertyAll(
-                              Color.fromARGB(64, 255, 255, 255),
+                      AnimatedBuilder(
+                        animation: _pulseController,
+                        builder: (context, child) {
+                          double scale = 0.95 + 0.1 * _pulseController.value;
+                          return Container(
+                            width: 280 * scale,
+                            height: 280 * scale,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.deepPurple.withOpacity(
+                                    0.4 * scale,
+                                  ),
+                                  blurRadius: 30 * scale,
+                                  spreadRadius: 10 * scale,
+                                ),
+                              ],
                             ),
-                            fixedSize: WidgetStatePropertyAll(Size(325, 325)),
-                          ),
-                          onPressed: seleccionarCarta,
-                          child: const Column(
-                            verticalDirection: VerticalDirection.down,
-                            children: [
-                              Text(
-                                '\nSelecciona tu carta',
+                          );
+                        },
+                      ),
+                      ScaleTransition(
+                        scale: _pulseAnimation,
+                        child: GestureDetector(
+                          onTap: seleccionarCarta,
+                          child: Container(
+                            width: 180,
+                            height: 180,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withOpacity(0.4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.deepPurple.withOpacity(
+                                    0.5 * _pulseAnimation.value,
+                                  ),
+                                  blurRadius: 12 * _pulseAnimation.value,
+                                  spreadRadius: 1,
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.all(12),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Selecciona tu carta',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'IMFell',
                                   fontStyle: FontStyle.italic,
-                                  fontSize: 59,
-                                  color: Colors.black,
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 60),
-                Container(
-                  padding: EdgeInsets.all(10.0),
-                  decoration: BoxDecoration(color: Colors.white),
-                  child: Wrap(
-                    children: [
-                      TextField(
-                        decoration: const InputDecoration(
-                          hintText: 'Enter title',
-                          border: OutlineInputBorder(),
-                        ),
-                        controller: _titleController,
-                        onSubmitted: (value) {
-                          logger.d('Title entered: $value');
-                        },
-                      ),
-                    ],
+                const SizedBox(height: 40),
+                TextField(
+                  controller: _titleController,
+                  decoration: const InputDecoration(
+                    hintText: 'Título de la tirada',
+                    border: OutlineInputBorder(),
+                    filled: true,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(10.0),
-                  child: Center(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        // Calcula el ancho disponible
-                        final double maxWidth = constraints.maxWidth;
-                        const double cardWidth = 100;
-                        const double spacing = 10;
-
-                        // Calcula cuántas cartas caben por fila dinámicamente
-                        int cardsPerRow = (maxWidth / (cardWidth + spacing))
-                            .floor();
-                        if (cardsPerRow < 1) cardsPerRow = 1;
-
-                        return Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: spacing,
-                          runSpacing: spacing,
-                          children: tirada.map((card) {
-                            return SizedBox(
-                              width: cardWidth,
-                              child: AspectRatio(
-                                aspectRatio: 2 / 3.6,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    card.imagePath,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const double cardWidth = 100;
+                    const double spacing = 10;
+                    return Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: tirada.map((card) {
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 400),
+                          width: cardWidth,
+                          child: AspectRatio(
+                            aspectRatio: 2 / 3.6,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.asset(
+                                card.imagePath,
+                                fit: BoxFit.cover,
                               ),
-                            );
-                          }).toList(),
+                            ),
+                          ),
                         );
-                      },
-                    ),
-                  ),
+                      }).toList(),
+                    );
+                  },
                 ),
-                SizedBox(height: 20),
-                Wrap(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 10.0,
-                        horizontal: 10.0,
-                      ),
-                      decoration: BoxDecoration(color: Colors.white),
-                      child: TextField(
-                        decoration: const InputDecoration(
-                          hintText: 'Description',
-                          border: OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                        ),
-                        maxLines: 5,
-                        controller: _descriptionController,
-                        onSubmitted: (value) {
-                          logger.d('Title entered: $value');
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12),
-                if (index == context.watch<ConfigurationData>().cardAmount)
-                  Wrap(
-                    children: [
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          fixedSize: WidgetStatePropertyAll(Size(250, 50)),
-                          backgroundColor: WidgetStatePropertyAll(
-                            const Color.fromARGB(255, 255, 255, 255),
-                          ),
-                        ),
-                        onPressed: guardarTirada,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.save_alt, size: 30),
-                            SizedBox(width: 30),
-                            Text(
-                              'Guardar tirada',
-                              style: TextStyle(fontSize: 22),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: 20),
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          fixedSize: WidgetStatePropertyAll(Size(250, 50)),
-                          backgroundColor: WidgetStatePropertyAll(
-                            const Color.fromARGB(255, 255, 255, 255),
-                          ),
-                        ),
-                        onPressed: borrarTirada,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.delete, size: 30),
-                            SizedBox(width: 30),
-                            Text(
-                              'Eliminar tirada',
-                              style: TextStyle(fontSize: 22),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _descriptionController,
+                  decoration: const InputDecoration(
+                    hintText: 'Descripción de la tirada',
+                    border: OutlineInputBorder(),
+                    alignLabelWithHint: true,
+                    filled: true,
                   ),
+                  maxLines: 5,
+                ),
+                const SizedBox(height: 100),
               ],
             ),
-          ],
+          ),
         ),
       ),
+      floatingActionButton: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        child: index == config.cardAmount
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FloatingActionButton(
+                    heroTag: 'delete',
+                    backgroundColor: const Color(0xFFC75666),
+                    onPressed: borrarTirada,
+                    child: const Icon(Icons.delete, size: 28),
+                  ),
+                  const SizedBox(width: 16),
+                  if (_titleController.text.trim().isNotEmpty)
+                    FloatingActionButton(
+                      heroTag: 'save',
+                      backgroundColor: _titleController.text.trim().isNotEmpty
+                          ? const Color(0xFF6662C5)
+                          : Colors.grey,
+                      onPressed: _titleController.text.trim().isNotEmpty
+                          ? guardarTirada
+                          : null,
+                      child: const Icon(Icons.save_alt, size: 28),
+                    ),
+                ],
+              )
+            : const SizedBox.shrink(),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }

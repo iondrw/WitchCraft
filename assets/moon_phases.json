@@ -1,0 +1,34 @@
+{
+  "New Moon": {
+    "recomendacion": "Momento de iniciar nuevos proyectos y planificar.",
+    "imagen": "assets/5.png"
+  },
+  "Waxing Crescent": {
+    "recomendacion": "Buen momento para planificar y soñar.",
+    "imagen": "assets/6.png"
+  },
+  "First Quarter": {
+    "recomendacion": "Momento de tomar decisiones importantes.",
+    "imagen": "assets/7.png"
+  },
+  "Waxing Gibbous": {
+    "recomendacion": "Enfócate en los detalles y ajustes.",
+    "imagen": "assets/8.png"
+  },
+  "Full Moon": {
+    "recomendacion": "Momento ideal para liberar, sanar y manifestar.",
+    "imagen": "assets/9.png"
+  },
+  "Waning Gibbous": {
+    "recomendacion": "Reflexiona sobre lo aprendido y comparte gratitud.",
+    "imagen": "assets/10.png"
+  },
+  "Last Quarter": {
+    "recomendacion": "Deja ir lo que ya no sirve y simplifica tu vida.",
+    "imagen": "assets/11.png"
+  },
+  "Waning Crescent": {
+    "recomendacion": "Momento de descanso y meditación.",
+    "imagen": "assets/12.png"
+  }
+}

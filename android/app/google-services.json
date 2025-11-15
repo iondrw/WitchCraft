@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "386585738911",
+    "project_id": "witchcraft-app",
+    "storage_bucket": "witchcraft-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:386585738911:android:2bdf2f4130093e17e1acaa",
+        "android_client_info": {
+          "package_name": "com.example.witchcraft"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "386585738911-pt52o398ke0drejeq8pkg16rc8in6l10.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzyNiSbsMIroelV3Ppq5wPl6HnaviTGoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "386585738911-pt52o398ke0drejeq8pkg16rc8in6l10.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "386585738911-2papdoeao04e5us66e36l85cf6t3bals.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.witchcraft"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:386585738911:android:4bbff0209cd45c37e1acaa",
+        "android_client_info": {
+          "package_name": "com.felix.witchcraft"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "386585738911-pt52o398ke0drejeq8pkg16rc8in6l10.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzyNiSbsMIroelV3Ppq5wPl6HnaviTGoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "386585738911-pt52o398ke0drejeq8pkg16rc8in6l10.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "386585738911-2papdoeao04e5us66e36l85cf6t3bals.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.witchcraft"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
